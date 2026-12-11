@@ -1,5 +1,8 @@
 // Network first, cache fallback: always the latest version when online, still opens offline.
-const CACHE = "jbg-roulette-v1";
+// GitHub Pages lets browsers reuse files for 10 minutes (max-age=600). Right after a deploy that mixed
+// a new index.html with an old engine.js and style.css, which broke the page. So every fetch here
+// checks the server ("no-cache"): unchanged files come back as a cheap 304.
+const CACHE = "jbg-roulette-v2";
 const FILES = [
   "./",
   "index.html",
@@ -15,7 +18,7 @@ self.addEventListener("install", (e) => {
   e.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(FILES))
+      .then((cache) => cache.addAll(FILES.map((url) => new Request(url, { cache: "reload" }))))
       .then(() => self.skipWaiting()),
   );
 });
@@ -32,7 +35,8 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request)
+    // The URL, not the request: a navigation request can't take the cache option.
+    fetch(e.request.url, { cache: "no-cache" })
       .then((response) => {
         if (response.ok) {
           const copy = response.clone();
