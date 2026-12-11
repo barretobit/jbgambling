@@ -207,9 +207,16 @@ function update() {
   render();
 }
 
+// Haptics (Android Chrome; no-op elsewhere)
+const buzz = (pattern) => navigator.vibrate?.(pattern);
+const BUZZ_KEY = 8;
+const BUZZ_ERROR = [30, 50, 30];
+const BUZZ_SIGNAL = 120;
+
 function addSpin(n) {
   activeTable().numbers.push(n);
   update();
+  if (getSignals(activeTable().numbers.map(describe), store.trigger).length > 0) buzz(BUZZ_SIGNAL);
 }
 
 function undoSpin() {
@@ -266,8 +273,8 @@ function selectTable(i) {
 // ---------- View ----------
 
 const $ = (id) => document.getElementById(id);
-const form = $("entry");
-const input = $("numberInput");
+const entryBox = $("entry");
+let typed = ""; // digits typed on the keypad, not yet entered
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -381,33 +388,53 @@ function renderScoreboard() {
 }
 
 function flashError() {
-  form.classList.add("error");
-  setTimeout(() => form.classList.remove("error"), 300);
+  buzz(BUZZ_ERROR);
+  entryBox.classList.add("error");
+  setTimeout(() => entryBox.classList.remove("error"), 300);
 }
 
 // ---------- Input ----------
 
-form.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const value = input.value.trim();
-  input.value = "";
+function submitEntry() {
+  const value = typed;
+  typed = "";
+  $("entryValue").textContent = "";
   if (value === "") return;
   if (value === "-1") return undoSpin(); // Remove the last spin
   const n = Number(value);
   if (/^\d{1,2}$/.test(value) && isRouletteNumber(n)) addSpin(n);
   else flashError();
+}
+
+// key: a digit, "-", "Backspace" or "Enter".
+function pressKey(key) {
+  if (key === "Enter") return submitEntry();
+  if (key === "Backspace") typed = typed.slice(0, -1);
+  else if (typed.length < 2) typed += key;
+  $("entryValue").textContent = typed;
+}
+
+$("keypad").addEventListener("click", (e) => {
+  const pad = e.target.closest("[data-key]");
+  if (!pad) return;
+  buzz(BUZZ_KEY);
+  pressKey(pad.dataset.key);
+});
+
+// Physical keyboard (desktop)
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/^[0-9-]$/.test(e.key) || e.key === "Backspace" || e.key === "Enter") {
+    e.preventDefault();
+    pressKey(e.key);
+  }
 });
 
 $("undoBtn").addEventListener("click", undoSpin);
 $("triggerDown").addEventListener("click", () => setTrigger(store.trigger - 1));
 $("triggerUp").addEventListener("click", () => setTrigger(store.trigger + 1));
 
-// Keep the number keyboard open: tapping a button must not take focus from the input.
-document.addEventListener("mousedown", (e) => {
-  if (e.target.closest("button")) e.preventDefault();
-});
-document.addEventListener("click", (e) => {
-  if (e.target.closest("button")) input.focus();
-});
-
 render();
+
+// Offline support and app install (needs HTTPS or localhost)
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

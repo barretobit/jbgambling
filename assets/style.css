@@ -14,14 +14,24 @@
   box-sizing: border-box;
 }
 
+/* App feel on Android: no pull-to-refresh, no text selection, no blue tap flash */
 html,
 body {
   margin: 0;
   background: var(--bg);
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
+/* Content scrolls; keypad stays pinned at the bottom */
 body {
-  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   color: var(--fg);
   font: 15px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", "Liberation Mono", monospace;
   text-shadow: var(--glow);
@@ -39,10 +49,14 @@ body::before {
 }
 
 .term {
+  flex: 1;
+  width: 100%;
   max-width: 480px;
   margin: 0 auto;
-  padding: calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px)
-    calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 12px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px) 16px
+    calc(env(safe-area-inset-left) + 12px);
 }
 
 button {
@@ -145,23 +159,15 @@ button:active {
   border: 1px solid var(--fg);
 }
 
-.prompt label {
+#promptLabel {
   white-space: nowrap;
 }
 
-.prompt input {
+.entry-value {
   flex: 1;
   min-width: 0;
-  padding: 0;
-  color: var(--fg);
-  caret-color: var(--fg);
-  background: transparent;
-  border: 0;
-  outline: 0;
-  /* 16px or more stops iOS zooming in on focus */
-  font: inherit;
-  font-size: 28px;
-  text-shadow: inherit;
+  font-size: 24px;
+  line-height: 40px;
 }
 
 .prompt.error {
@@ -271,6 +277,38 @@ button:active {
 
 .empty {
   color: var(--dim);
+}
+
+/* Number keypad */
+.keypad {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 8px calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 8px)
+    calc(env(safe-area-inset-left) + 12px);
+  border-top: 1px dashed var(--line);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.pad {
+  min-height: 46px;
+  font-size: 18px;
+}
+
+.pad-fn {
+  font-size: 15px;
+  color: var(--dim);
+}
+
+.pad-enter {
+  font-size: 15px;
+  border-color: var(--fg);
 }
 
 /* Signal scoreboard */

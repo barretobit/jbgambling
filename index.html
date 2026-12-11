@@ -7,6 +7,7 @@
     <meta name="color-scheme" content="dark" />
     <title>Roulette Tracker</title>
     <link href="assets/favicon.ico" rel="icon" />
+    <link href="manifest.json" rel="manifest" />
     <link href="assets/style.css" rel="stylesheet" />
     <script src="assets/engine.js" defer></script>
   </head>
@@ -24,23 +25,11 @@
 
       <nav id="tabs" class="tabs" aria-label="Tables"></nav>
 
-      <form id="entry" class="prompt" novalidate>
-        <label id="promptLabel" for="numberInput">T1&gt;</label>
-        <input
-          id="numberInput"
-          type="text"
-          inputmode="numeric"
-          pattern="[0-9]*"
-          maxlength="2"
-          enterkeyhint="enter"
-          autocomplete="off"
-          autocorrect="off"
-          spellcheck="false"
-          autofocus
-        />
-        <button class="key" type="submit">ENT</button>
+      <div id="entry" class="prompt">
+        <span id="promptLabel">T1&gt;</span>
+        <span id="entryValue" class="entry-value blink" aria-live="polite"></span>
         <button id="undoBtn" class="key" type="button">UNDO</button>
-      </form>
+      </div>
 
       <h2 class="section">signals</h2>
       <ul id="signals" class="signals"></ul>
@@ -55,5 +44,20 @@
       <div id="score" class="score"></div>
       <p id="scoreNote" class="note"></p>
     </main>
+
+    <div id="keypad" class="keypad" role="group" aria-label="Number keypad">
+      <button class="pad" type="button" data-key="1">1</button>
+      <button class="pad" type="button" data-key="2">2</button>
+      <button class="pad" type="button" data-key="3">3</button>
+      <button class="pad" type="button" data-key="4">4</button>
+      <button class="pad" type="button" data-key="5">5</button>
+      <button class="pad" type="button" data-key="6">6</button>
+      <button class="pad" type="button" data-key="7">7</button>
+      <button class="pad" type="button" data-key="8">8</button>
+      <button class="pad" type="button" data-key="9">9</button>
+      <button class="pad pad-fn" type="button" data-key="Backspace" aria-label="Delete digit">DEL</button>
+      <button class="pad" type="button" data-key="0">0</button>
+      <button class="pad pad-enter" type="button" data-key="Enter" aria-label="Enter number">ENT</button>
+    </div>
   </body>
 </html>
