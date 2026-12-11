@@ -142,6 +142,10 @@ button:active {
   min-width: 40px;
 }
 
+.tab-x {
+  margin-left: auto;
+}
+
 .badge {
   margin-left: 6px;
   padding: 0 5px;

@@ -311,19 +311,18 @@ function renderTabs() {
       tab.addEventListener("click", () => selectTable(i));
     }
     nodes.push(tab);
-
-    if (isActive) {
-      const close = el("button", "tab tab-x", "×");
-      close.setAttribute("aria-label", `Close ${table.name}`);
-      close.addEventListener("click", closeTable);
-      nodes.push(close);
-    }
   });
 
   const add = el("button", "tab tab-add", "+");
   add.setAttribute("aria-label", "Add table");
   add.addEventListener("click", addTable);
   nodes.push(add);
+
+  // Close sits apart at the far right, so it is not mistaken for "+".
+  const close = el("button", "tab tab-x", "×");
+  close.setAttribute("aria-label", `Close ${activeTable().name}`);
+  close.addEventListener("click", closeTable);
+  nodes.push(close);
   $("tabs").replaceChildren(...nodes);
 }
 
